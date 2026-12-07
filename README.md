@@ -3,7 +3,7 @@ TELEWIZJA ANDROID AUTO – WERSJA RELEASE 2.8.0
 
 ![Pion](img/Screenshot_20261207-143543.png)
 ![Poziom](img/Screenshot_20261207-143611.png)
-![Fullscreen](img/Screenshot_20261207-143611.png)
+![Fullscreen](img/Screenshot_20261207-143554.png)
 
 
 Projekt Android Studio (Kotlin, Jetpack Compose).

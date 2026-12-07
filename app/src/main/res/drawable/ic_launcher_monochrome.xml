@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Warstwa ikon tematycznych: biały telewizor z symbolem odtwarzania. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="3.5" android:strokeLineCap="round"
+        android:pathData="M47,40 L41,31 M61,40 L67,31"/>
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="4"
+        android:pathData="M37,40 L71,40 A7,7 0 0,1 78,47 L78,69 A7,7 0 0,1 71,76 L37,76 A7,7 0 0,1 30,69 L30,47 A7,7 0 0,1 37,40 Z"/>
+    <path android:fillColor="#FFFFFFFF" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.5" android:strokeLineJoin="round"
+        android:pathData="M49,49 L49,67 L64,58 Z"/>
+</vector>

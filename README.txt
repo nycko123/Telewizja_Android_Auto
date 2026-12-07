@@ -1,0 +1,112 @@
+TELEWIZJA ANDROID AUTO – WERSJA RELEASE 2.8.0
+======================================
+
+Projekt Android Studio (Kotlin, Jetpack Compose).
+Punktem wyjścia są źródła wersji 2.6.0, które zostały wskazane jako
+poprawnie kompilujące się do APK. Wersja aplikacji została wydana jako release 2.8.0.
+
+WERSJE NARZĘDZI BUDOWANIA
+-------------------------
+- JDK 25 – wymagane przez gradle/gradle-daemon-jvm.properties.
+- Gradle Wrapper 9.9.3.
+- Android Gradle Plugin 9.5.3.
+- Wtyczka Jetpack Compose Kotlin 2.5.0.
+- Android SDK Platform 37.
+- Android SDK Build-Tools 37.0.0 (jeśli wymagane przez instalację SDK).
+
+KONFIGURACJA ANDROIDA
+---------------------
+- compileSdk = 37
+- minSdk = 25
+- targetSdk = 35
+- versionCode = 25
+- versionName = 2.8.0
+- Java sourceCompatibility / targetCompatibility = 17
+- Kotlin JVM target = 17
+
+ZASTOSOWANE BIBLIOTEKI
+----------------------
+- Compose BOM 2024.12.01
+- Activity Compose 1.10.0
+- Core KTX 1.15.0
+- Lifecycle Runtime KTX 2.11.1
+- Media3 1.11.1
+- Android Car App Library 1.7.0
+
+KOMPILACJA W ANDROID STUDIO
+---------------------------
+1. Zainstaluj JDK 25 oraz Android SDK Platform 37.
+2. Rozpakuj całe archiwum.
+3. W Android Studio wybierz Open i wskaż katalog główny projektu.
+4. Poczekaj na synchronizację Gradle.
+5. Wybierz Build > Build Bundle(s) / APK(s) > Build APK(s).
+
+Wynikowy APK:
+app/build/outputs/apk/debug/app-debug.apk
+
+ZMIANY W WERSJI 2.8.0
+---------------------
+1. Automatyczny wybór Ulubionych:
+   Po wczytaniu playlisty aplikacja sprawdza, czy zapisane ulubione
+   zawierają przynajmniej jeden kanał z aktualnej listy. Jeśli tak,
+   uruchamia widok w kategorii „★ Ulubione”. Jeśli nie, zachowuje
+   dotychczasową kategorię „Wszystkie”. Zapisane ulubione i ich kolejność
+   nie są modyfikowane.
+
+2. Wybór kategorii i układ:
+   W układzie poziomym pozostają dwie kolumny: lista kanałów po lewej
+   i powiększony odtwarzacz po prawej. Nad odtwarzaczem znajduje się
+   rozwijany wybór kategorii obok menu ustawień.
+   W układzie pionowym wybór kategorii znajduje się w górnym położeniu,
+   wcześniej zajmowanym przez przycisk „Wczytaj M3U”. Menu „Ustawienia”
+   znajduje się poniżej, w miejscu wcześniejszego wyboru kategorii.
+   Polecenie „Wczytaj M3U” przeniesiono do menu „Ustawienia”.
+   Filtrowanie listy kanałów nadal zależy od wybranej kategorii.
+   Przycisk wyboru kategorii korzysta ze stylu Material 3 Button, tak jak
+   wcześniejszy przycisk „Wczytaj M3U”, dzięki czemu respektuje kolory
+   bieżącego motywu systemowego (w tym dynamiczne kolory Material You).
+
+3. Kolory Material You:
+   Na Androidzie 12 (API 31) i nowszym aplikacja korzysta z dynamicznych
+   kolorów systemowych pochodzących z tapety. Motyw jasny lub ciemny
+   podąża za ustawieniem systemu. Na Androidzie 7.1–11 używana jest
+   zapasowa paleta aplikacji dopasowana do jasnego/ciemnego motywu.
+   Kolory interfejsu nie zmieniają obrazu odtwarzanego filmu.
+
+4. Powrót do obrazu po zakończeniu jazdy:
+   Aplikacja obserwuje cykl życia sesji samochodowej oraz utratę i ponowne
+   udostępnienie powierzchni obrazu. Po powrocie sesji i udostępnieniu
+   powierzchni ponownie podpina ją do działającego odtwarzacza. Nie przeładowuje kanału ani
+   nie zatrzymuje strumienia audio. Na liście kanałów dodano również
+   polecenie „Wróć do obrazu”, jeśli odtwarzanie kanału jest aktywne.
+
+   Ograniczenie platformy: aplikacja nie wymusza uruchomienia aktywności
+   z tła ani nie omija ograniczeń Androida/Android Auto. O automatycznym
+   udostępnieniu powierzchni decyduje gospodarz samochodowy. Jeśli nie
+   przywróci jej automatycznie, użytkownik może wybrać „Wróć do obrazu”.
+
+OBSŁUGA MULTIMEDIÓW
+-------------------
+Projekt zawiera TvMediaLibraryService, MediaLibrarySession oraz
+TvPlaybackEngine dla usług samochodowych. Interfejs telefonu MainActivity
+zachowuje własny obiekt ExoPlayer; odtwarzacz usług Android Auto jest
+współdzielony przez TvCarAppService i TvMediaLibraryService.
+
+CZYSTOŚĆ ARCHIWUM
+-----------------
+Archiwum zawiera źródła projektu i Gradle Wrapper. Nie zawiera:
+- plików APK,
+- katalogów build/,
+- pamięci podręcznych .gradle/,
+- lokalnego pliku local.properties z indywidualną ścieżką SDK,
+- ustawień środowiska IDE.
+
+WERYFIKACJA
+-----------
+Zmiany źródłowe przygotowano na podstawie przekazanego projektu 2.7.2;
+wersję aplikacji podniesiono do 2.8.0 jako wydanie release.
+W tym środowisku nie wykonano kompilacji Android Studio: wymagany JDK 25
+i Android SDK Platform 37 nie są dostępne. Po otwarciu projektu należy
+wykonać synchronizację Gradle i kompilację w Android Studio, a następnie
+sprawdzić zachowanie na urządzeniu z Android Auto, w szczególności
+ponowne udostępnianie powierzchni obrazu po zakończeniu jazdy.

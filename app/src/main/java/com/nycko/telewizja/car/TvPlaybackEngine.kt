@@ -1,0 +1,88 @@
+package com.nycko.telewizja.car
+
+import android.content.Context
+import androidx.annotation.OptIn
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+
+/**
+ * Jeden odtwarzacz współdzielony przez interfejs Car App i sesję Media3.
+ * Dzięki temu przyciski Android Auto sterują dokładnie tym samym strumieniem,
+ * który jest wyświetlany na powierzchni samochodowej.
+ */
+@OptIn(UnstableApi::class)
+object TvPlaybackEngine {
+    @Volatile private var sharedPlayer: ExoPlayer? = null
+    @Volatile private var activeChannels: List<CarChannel> = emptyList()
+
+    @Synchronized
+    fun player(context: Context): ExoPlayer {
+        return sharedPlayer ?: ExoPlayer.Builder(context.applicationContext).build()
+            .also { sharedPlayer = it }
+    }
+
+    fun channels(): List<CarChannel> = activeChannels
+
+    fun currentChannel(): CarChannel? {
+        val p = sharedPlayer ?: return null
+        return activeChannels.getOrNull(p.currentMediaItemIndex)
+    }
+
+    @Synchronized
+    fun play(context: Context, channel: CarChannel) {
+        val player = player(context)
+        val loaded = CarPlaylist.load(context)
+        val playlist = loaded.ifEmpty { listOf(channel) }
+        val selectedIndex = playlist.indexOfFirst { it.url == channel.url }
+            .takeIf { it >= 0 } ?: 0
+
+        val sources = playlist.map { item ->
+            val headers = buildMap {
+                if (item.referer.isNotBlank()) put("Referer", item.referer)
+            }
+            val dataSourceFactory = DefaultHttpDataSource.Factory()
+                .setAllowCrossProtocolRedirects(true)
+                .setUserAgent(item.userAgent.ifBlank { "TelewizjaAndroid/2.5.2" })
+                .setDefaultRequestProperties(headers)
+            val sourceFactory = DefaultMediaSourceFactory(context)
+                .setDataSourceFactory(dataSourceFactory)
+            val mediaItem = MediaItem.Builder()
+                .setUri(item.url)
+                .setMediaId("channel:${item.index}")
+                .setMediaMetadata(
+                    MediaMetadata.Builder()
+                        .setTitle(item.name)
+                        .setArtist(item.group)
+                        .setDisplayTitle(item.name)
+                        .build()
+                )
+                .build()
+            sourceFactory.createMediaSource(mediaItem)
+        }
+
+        activeChannels = playlist
+        player.setMediaSources(sources, selectedIndex, 0L)
+        player.prepare()
+        player.playWhenReady = true
+    }
+
+    fun stop() {
+        sharedPlayer?.apply {
+            stop()
+            clearMediaItems()
+        }
+        activeChannels = emptyList()
+    }
+
+    fun next() {
+        sharedPlayer?.let { if (it.hasNextMediaItem()) it.seekToNextMediaItem() }
+    }
+
+    fun previous() {
+        sharedPlayer?.let { if (it.hasPreviousMediaItem()) it.seekToPreviousMediaItem() }
+    }
+}

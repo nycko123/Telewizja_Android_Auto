@@ -1,14 +1,22 @@
 TELEWIZJA ANDROID AUTO – WERSJA RELEASE 2.8.0
 ======================================
-### Tryb pionowy
+# Tryb pionowy
 ![Pion](img/Screenshot_20261207-143543.png)
 
-### Tryb poziomy i Android Auto
+# Tryb poziomy i Android Auto
 ![Poziom](img/Screenshot_20261207-143611.png)
 
-### Tryb pełnego ekranu
+# Tryb pełnego ekranu
 ![Fullscreen](img/Screenshot_20261207-143554.png)
 
+# Pobieranie
+
+**Najnowsza wersja: 2.8.0 RELEASE**
+
+[⬇ Pobierz APK](https://gitlab.com/nycko123/Telewizja_Android_Auto/-/raw/v2.8.0/rel/Telewizja_2.8.0.apk?ref_type=tags)
+
+[Zobacz wszystkie wydania]
+[https://gitlab.com/nycko123/Telewizja_Android_Auto/-/releases]
 
 Projekt Android Studio (Kotlin, Jetpack Compose).
 Punktem wyjścia są źródła wersji 2.6.0, które zostały wskazane jako

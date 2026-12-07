@@ -1,8 +1,12 @@
 TELEWIZJA ANDROID AUTO – WERSJA RELEASE 2.8.0
 ======================================
-
+### Tryb pionowy
 ![Pion](img/Screenshot_20261207-143543.png)
+
+### Tryb poziomy i Android Auto
 ![Poziom](img/Screenshot_20261207-143611.png)
+
+### Tryb pełnego ekranu
 ![Fullscreen](img/Screenshot_20261207-143554.png)
 
 

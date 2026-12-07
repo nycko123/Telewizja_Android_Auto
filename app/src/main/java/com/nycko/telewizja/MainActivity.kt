@@ -223,6 +223,9 @@ private fun TvHome() {
     var pendingImportedSettings by remember { mutableStateOf<ImportedSettings?>(null) }
     var showRestoreChannelsDialog by remember { mutableStateOf(false) }
     var settingsStatus by remember { mutableStateOf("") }
+    var showUpdateDialog by remember { mutableStateOf(false) }
+
+    com.nycko.telewizja.update.UpdateManagerDialog(visible = showUpdateDialog) { showUpdateDialog = false }
 
     // Wersja bez EPG: jednorazowo usuń bazę ramówki i ustawienia EPG po starszych wersjach.
     LaunchedEffect(Unit) {
@@ -554,6 +557,14 @@ private fun TvHome() {
                                     onDismissRequest = { settingsMenuExpanded = false }
                                 ) {
                                     DropdownMenuItem(
+                                        text = { Text("Aktualizacje aplikacji") },
+                                        onClick = {
+                                            settingsMenuExpanded = false
+                                            showUpdateDialog = true
+                                        }
+                                    )
+                                    HorizontalDivider()
+                                    DropdownMenuItem(
                                         text = { Text("Wczytaj M3U") },
                                         onClick = {
                                             settingsMenuExpanded = false
@@ -688,6 +699,14 @@ private fun TvHome() {
                                             expanded = settingsMenuExpanded,
                                             onDismissRequest = { settingsMenuExpanded = false }
                                         ) {
+                                            DropdownMenuItem(
+                                                text = { Text("Aktualizacje aplikacji") },
+                                                onClick = {
+                                                    settingsMenuExpanded = false
+                                                    showUpdateDialog = true
+                                                }
+                                            )
+                                            HorizontalDivider()
                                             DropdownMenuItem(
                                                 text = { Text("Wczytaj M3U") },
                                                 onClick = {

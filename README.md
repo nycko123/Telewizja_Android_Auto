@@ -1,4 +1,4 @@
-TELEWIZJA ANDROID AUTO – WERSJA RELEASE 2.8.0
+TELEWIZJA ANDROID AUTO – WERSJA RELEASE 2.9.0
 ======================================
 # Tryb pionowy
 ![Pion](img/Screenshot_20261207-143543.png)
@@ -11,16 +11,14 @@ TELEWIZJA ANDROID AUTO – WERSJA RELEASE 2.8.0
 
 # Pobieranie
 
-**Najnowsza wersja: 2.8.0 RELEASE**
+**Najnowsza wersja: 2.9.0 RELEASE**
 
-[⬇ Pobierz APK](https://gitlab.com/nycko123/Telewizja_Android_Auto/-/raw/v2.8.0/rel/Telewizja_2.8.0.apk?ref_type=tags)
+[⬇ Pobierz APK](https://gitlab.com/nycko123/Telewizja_Android_Auto/-/raw/v2.9.0/rel/Telewizja_2.9.0.apk?ref_type=tags)
 
 [Zobacz wszystkie wydania]
 [https://gitlab.com/nycko123/Telewizja_Android_Auto/-/releases]
 
-Projekt Android Studio (Kotlin, Jetpack Compose).
-Punktem wyjścia są źródła wersji 2.6.0, które zostały wskazane jako
-poprawnie kompilujące się do APK. Wersja aplikacji została wydana jako release 2.8.0.
+Wersja 2.9.0 dodaje mechanizm sprawdzania, pobierania i uruchamiania instalatora aktualizacji z publicznych wydań GitLab.
 
 WERSJE NARZĘDZI BUDOWANIA
 -------------------------
@@ -61,7 +59,7 @@ KOMPILACJA W ANDROID STUDIO
 Wynikowy APK:
 app/build/outputs/apk/debug/app-debug.apk
 
-ZMIANY W WERSJI 2.8.0
+ZMIANY W WERSJI 2.9.0
 ---------------------
 1. Automatyczny wybór Ulubionych:
    Po wczytaniu playlisty aplikacja sprawdza, czy zapisane ulubione
@@ -102,28 +100,31 @@ ZMIANY W WERSJI 2.8.0
    udostępnieniu powierzchni decyduje gospodarz samochodowy. Jeśli nie
    przywróci jej automatycznie, użytkownik może wybrać „Wróć do obrazu”.
 
+
+5. Aktualizacje aplikacji:
+   W menu „Ustawienia” dodano sekcję „Aktualizacje aplikacji”. Aplikacja może
+   sprawdzać najnowsze wydanie przy uruchomieniu, pobierać jego APK oraz
+   automatycznie otwierać instalator systemowy. Dostępne są również ręczne
+   polecenia sprawdzenia, pobrania i instalacji. Ustawienia automatyzacji są
+   zapisywane lokalnie. Automatyczne działanie odbywa się podczas uruchomienia
+   aplikacji; nie jest to cykliczna usługa działająca stale w tle.
+   Automatyczne pobieranie wymaga połączenia bez limitu danych (zwykle Wi-Fi);
+   pobieranie ręczne może korzystać także z sieci komórkowej.
+
+   Źródłem informacji o wydaniu jest publiczne API GitLab projektu
+   `nycko123/Telewizja_Android_Auto` (ID projektu 89985281). 
+
+   Android zawsze wymaga zatwierdzenia instalacji przez użytkownika. Przy
+   pierwszej instalacji z tego źródła może być również konieczne zezwolenie
+   aplikacji na instalowanie nieznanych aplikacji w ustawieniach systemu.
+   Aplikacja nie omija tych zabezpieczeń. Aktualizacja musi być podpisana
+   tym samym kluczem co poprzednia wersja i mieć wyższy `versionCode`.
+   Pobierany plik jest sprawdzany pod kątem poprawności kontenera APK;
+   nie jest obecnie porównywany z sumą SHA-256 publikowaną osobno przez GitLab.
+
 OBSŁUGA MULTIMEDIÓW
 -------------------
 Projekt zawiera TvMediaLibraryService, MediaLibrarySession oraz
 TvPlaybackEngine dla usług samochodowych. Interfejs telefonu MainActivity
 zachowuje własny obiekt ExoPlayer; odtwarzacz usług Android Auto jest
 współdzielony przez TvCarAppService i TvMediaLibraryService.
-
-CZYSTOŚĆ ARCHIWUM
------------------
-Archiwum zawiera źródła projektu i Gradle Wrapper. Nie zawiera:
-- plików APK,
-- katalogów build/,
-- pamięci podręcznych .gradle/,
-- lokalnego pliku local.properties z indywidualną ścieżką SDK,
-- ustawień środowiska IDE.
-
-WERYFIKACJA
------------
-Zmiany źródłowe przygotowano na podstawie przekazanego projektu 2.7.2;
-wersję aplikacji podniesiono do 2.8.0 jako wydanie release.
-W tym środowisku nie wykonano kompilacji Android Studio: wymagany JDK 25
-i Android SDK Platform 37 nie są dostępne. Po otwarciu projektu należy
-wykonać synchronizację Gradle i kompilację w Android Studio, a następnie
-sprawdzić zachowanie na urządzeniu z Android Auto, w szczególności
-ponowne udostępnianie powierzchni obrazu po zakończeniu jazdy.

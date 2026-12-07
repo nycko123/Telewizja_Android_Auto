@@ -1,6 +1,11 @@
 TELEWIZJA ANDROID AUTO – WERSJA RELEASE 2.8.0
 ======================================
 
+![Pion](img/Screenshot_20261207-143543.png)
+![Poziom](img/Screenshot_20261207-143611.png)
+![Fullscreen](img/Screenshot_20261207-143611.png)
+
+
 Projekt Android Studio (Kotlin, Jetpack Compose).
 Punktem wyjścia są źródła wersji 2.6.0, które zostały wskazane jako
 poprawnie kompilujące się do APK. Wersja aplikacji została wydana jako release 2.8.0.

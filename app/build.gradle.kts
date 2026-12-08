@@ -11,8 +11,8 @@ android {
         applicationId = "com.nycko.telewizja.auto"
         minSdk = 25
         targetSdk = 35
-        versionCode = 26
-        versionName = "2.9.0"
+        versionCode = 27
+        versionName = "2.9.1"
     }
 
     buildFeatures { compose = true }

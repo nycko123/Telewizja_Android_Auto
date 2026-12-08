@@ -35,6 +35,40 @@ private const val KEY_AUTO_CHECK = "auto_check"
 private const val KEY_AUTO_DOWNLOAD = "auto_download"
 private const val KEY_AUTO_INSTALL = "auto_install"
 
+/** Ustawienia automatyzacji aktualizacji dołączane do kopii zapasowej JSON. */
+internal fun exportUpdateSettings(context: Context): JSONObject {
+    val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    return JSONObject().apply {
+        put("autoCheck", prefs.getBoolean(KEY_AUTO_CHECK, true))
+        put("autoDownload", prefs.getBoolean(KEY_AUTO_DOWNLOAD, true))
+        put("autoInstall", prefs.getBoolean(KEY_AUTO_INSTALL, false))
+    }
+}
+
+/**
+ * Przywraca tylko pola faktycznie obecne w kopii. Dzięki temu stare pliki JSON
+ * bez ustawień aktualizacji nie nadpisują bieżących preferencji użytkownika.
+ */
+internal fun restoreUpdateSettings(context: Context, settings: JSONObject) {
+    val editor = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+    var hasChanges = false
+
+    (settings.opt("autoCheck") as? Boolean)?.let {
+        editor.putBoolean(KEY_AUTO_CHECK, it)
+        hasChanges = true
+    }
+    (settings.opt("autoDownload") as? Boolean)?.let {
+        editor.putBoolean(KEY_AUTO_DOWNLOAD, it)
+        hasChanges = true
+    }
+    (settings.opt("autoInstall") as? Boolean)?.let {
+        editor.putBoolean(KEY_AUTO_INSTALL, it)
+        hasChanges = true
+    }
+
+    if (hasChanges) editor.apply()
+}
+
 private data class ReleaseInfo(val version: String, val url: String, val fileName: String)
 
 private fun hasUnmeteredConnection(context: Context): Boolean {
@@ -139,6 +173,14 @@ fun UpdateManagerDialog(visible: Boolean, onDismiss: () -> Unit) {
     var updateAvailable by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
+    LaunchedEffect(visible) {
+        if (visible) {
+            autoCheck = prefs.getBoolean(KEY_AUTO_CHECK, true)
+            autoDownload = prefs.getBoolean(KEY_AUTO_DOWNLOAD, true)
+            autoInstall = prefs.getBoolean(KEY_AUTO_INSTALL, false)
+        }
+    }
+
     fun saveOptions() { prefs.edit().putBoolean(KEY_AUTO_CHECK, autoCheck)
         .putBoolean(KEY_AUTO_DOWNLOAD, autoDownload).putBoolean(KEY_AUTO_INSTALL, autoInstall).apply() }
 
@@ -149,7 +191,7 @@ fun UpdateManagerDialog(visible: Boolean, onDismiss: () -> Unit) {
             status = "Sprawdzanie wydania w GitLab…"
             val release = fetchLatestRelease()
             latest = release
-            val current = context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "2.8.0"
+            val current = context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "2.9.1"
             updateAvailable = compareVersions(release.version, current) > 0
             if (!updateAvailable) { status = "Masz aktualną wersję ($current)."; return }
             status = "Dostępna wersja ${release.version} (obecna: $current)."

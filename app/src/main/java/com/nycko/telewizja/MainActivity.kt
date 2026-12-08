@@ -67,6 +67,8 @@ import java.io.BufferedReader
 import java.io.InputStreamReader
 import org.json.JSONArray
 import org.json.JSONObject
+import com.nycko.telewizja.update.exportUpdateSettings
+import com.nycko.telewizja.update.restoreUpdateSettings
 
 data class TvChannel(
     val index: Int,
@@ -151,7 +153,11 @@ private fun parseM3u(text: String): List<TvChannel> {
 }
 
 
-private data class ImportedSettings(val favorites: Set<String>, val channels: List<TvChannel>?)
+private data class ImportedSettings(
+    val favorites: Set<String>,
+    val channels: List<TvChannel>?,
+    val updateSettings: JSONObject?
+)
 
 private fun channelsToM3u(channels: List<TvChannel>): String = buildString {
     appendLine("#EXTM3U")
@@ -332,8 +338,9 @@ private fun TvHome() {
             try {
                 val json = JSONObject().apply {
                     put("format", "telewizja-auto-settings")
-                    put("schemaVersion", 2)
-                    put("appVersion", "2.7.2")
+                    put("schemaVersion", 3)
+                    put("appVersion", context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "nieznana")
+                    put("updateSettings", exportUpdateSettings(context))
                     put("exportedAt", System.currentTimeMillis())
                     put("favorites", JSONArray().apply {
                         favoriteKeys.sorted().forEach { put(it) }
@@ -373,7 +380,7 @@ private fun TvHome() {
                     throw IllegalStateException("To nie jest plik ustawień Telewizja Auto.")
                 }
                 val schemaVersion = json.optInt("schemaVersion", -1)
-                if (schemaVersion !in 1..2) throw IllegalStateException("Nieobsługiwana wersja formatu ustawień.")
+                if (schemaVersion !in 1..3) throw IllegalStateException("Nieobsługiwana wersja formatu ustawień.")
                 val array = json.optJSONArray("favorites")
                     ?: throw IllegalStateException("Plik nie zawiera listy ulubionych.")
                 if (array.length() > 10000) throw IllegalStateException("Lista ulubionych jest nieprawidłowo duża.")
@@ -390,7 +397,9 @@ private fun TvHome() {
                         if (it.isEmpty()) throw IllegalStateException("Kopia nie zawiera prawidłowych kanałów.")
                     }
                 } else null
-                pendingImportedSettings = ImportedSettings(imported, importedChannels)
+                // Brak updateSettings oznacza starszą kopię: nie zmieniaj bieżących preferencji aktualizacji.
+                val importedUpdateSettings = json.optJSONObject("updateSettings")
+                pendingImportedSettings = ImportedSettings(imported, importedChannels, importedUpdateSettings)
             } catch (e: Exception) {
                 settingsStatus = "Błąd importu: ${e.localizedMessage ?: "nieprawidłowy plik"}"
             }
@@ -444,11 +453,12 @@ private fun TvHome() {
             AlertDialog(
                 onDismissRequest = { pendingImportedSettings = null },
                 title = { Text("Import ustawień") },
-                text = { Text("Zastąpić ulubione oraz aktualną listę kanałów? ${imported.channels?.size?.let { "Kopia zawiera $it kanałów." } ?: "To starsza kopia i zawiera tylko ulubione."} Bieżąca lista zostanie zastąpiona listą z kopii.") },
+                text = { Text("Zastąpić ulubione oraz aktualną listę kanałów? ${imported.channels?.size?.let { "Kopia zawiera $it kanałów." } ?: "To starsza kopia i zawiera tylko ulubione."} Bieżąca lista zostanie zastąpiona listą z kopii. ${if (imported.updateSettings != null) "Ustawienia aktualizacji również zostaną przywrócone." else "Kopia nie zawiera ustawień aktualizacji — bieżące pozostaną bez zmian."}") },
                 confirmButton = {
                     TextButton(onClick = {
                         favoriteKeys = imported.favorites
                         preferences.edit().putStringSet("favorite_channels", imported.favorites).apply()
+                        imported.updateSettings?.let { restoreUpdateSettings(context, it) }
                         imported.channels?.let { restored ->
                             val normalized = restored.mapIndexed { index, channel -> channel.copy(index = index + 1) }
                             val m3u = channelsToM3u(normalized)

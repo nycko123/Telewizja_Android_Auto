@@ -18,7 +18,9 @@ TELEWIZJA ANDROID AUTO – WERSJA RELEASE 2.9.0
 [Zobacz wszystkie wydania]
 [https://gitlab.com/nycko123/Telewizja_Android_Auto/-/releases]
 
-Wersja 2.9.0 dodaje mechanizm sprawdzania, pobierania i uruchamiania instalatora aktualizacji z publicznych wydań GitLab.
+Projekt Android Studio (Kotlin, Jetpack Compose).
+Punktem wyjścia są źródła wydania 2.9.0. Wersja 2.9.1 zachowuje jego
+mechanizm aktualizacji z GitLab i poprawia eksport oraz import ustawień.
 
 WERSJE NARZĘDZI BUDOWANIA
 -------------------------
@@ -58,6 +60,17 @@ KOMPILACJA W ANDROID STUDIO
 
 Wynikowy APK:
 app/build/outputs/apk/debug/app-debug.apk
+
+ZMIANY W WERSJI 2.9.1
+---------------------
+1. Kopia zapasowa obejmuje teraz ustawienia automatycznego sprawdzania
+   aktualizacji, automatycznego pobierania APK i automatycznego otwierania
+   instalatora systemowego. Podczas importu wartości te są przywracane.
+2. Zachowano zgodność ze starszymi kopiami JSON. Jeśli kopia nie zawiera
+   obiektu `updateSettings`, bieżące ustawienia aktualizacji pozostają bez zmian.
+3. Pole `appVersion` w eksporcie jest pobierane z rzeczywistej wersji
+   zainstalowanej aplikacji. Wprowadzono wersję formatu kopii 3; import nadal
+   obsługuje formaty 1 i 2.
 
 ZMIANY W WERSJI 2.9.0
 ---------------------

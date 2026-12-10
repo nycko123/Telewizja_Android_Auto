@@ -11,16 +11,13 @@ TELEWIZJA ANDROID AUTO – WERSJA RELEASE 2.9.0
 
 # Pobieranie
 
-**Najnowsza wersja: 2.9.0 RELEASE**
-
-[⬇ Pobierz APK](https://gitlab.com/nycko123/Telewizja_Android_Auto/-/raw/v2.9.0/rel/Telewizja_2.9.0.apk?ref_type=tags)
+**Najnowsza wersja: 2.10.0**
 
 [Zobacz wszystkie wydania]
 [https://gitlab.com/nycko123/Telewizja_Android_Auto/-/releases]
 
 Projekt Android Studio (Kotlin, Jetpack Compose).
-Punktem wyjścia są źródła wydania 2.9.0. Wersja 2.9.1 zachowuje jego
-mechanizm aktualizacji z GitLab i poprawia eksport oraz import ustawień.
+Wersja 2.10.0 dodaje systemową sesję multimedialną także dla odtwarzania uruchamianego na telefonie.
 
 WERSJE NARZĘDZI BUDOWANIA
 -------------------------
@@ -36,8 +33,8 @@ KONFIGURACJA ANDROIDA
 - compileSdk = 37
 - minSdk = 25
 - targetSdk = 35
-- versionCode = 25
-- versionName = 2.8.0
+- versionCode = 28
+- versionName = 2.10.0
 - Java sourceCompatibility / targetCompatibility = 17
 - Kotlin JVM target = 17
 
@@ -60,6 +57,17 @@ KOMPILACJA W ANDROID STUDIO
 
 Wynikowy APK:
 app/build/outputs/apk/debug/app-debug.apk
+
+ZMIANY W WERSJI 2.10.0
+----------------------
+1. Główny odtwarzacz telefonu korzysta teraz z tego samego ExoPlayera co
+   sesja multimedialna Media3 i Android Auto.
+2. Uruchomienie kanału z telefonu aktywuje TvMediaLibraryService, dzięki czemu
+   Media3 może publikować systemowe powiadomienie sterowania multimediami.
+3. Powiadomienie otrzymuje tytuł kanału i nazwę kategorii; udostępnia
+   systemowe polecenia odtwarzania, pauzy oraz przełączania kanałów.
+4. Dotknięcie powiadomienia prowadzi do głównego ekranu aplikacji.
+5. Zatrzymanie odtwarzania usuwa aktywną pozycję z sesji multimedialnej.
 
 ZMIANY W WERSJI 2.9.1
 ---------------------
@@ -137,7 +145,13 @@ ZMIANY W WERSJI 2.9.0
 
 OBSŁUGA MULTIMEDIÓW
 -------------------
-Projekt zawiera TvMediaLibraryService, MediaLibrarySession oraz
-TvPlaybackEngine dla usług samochodowych. Interfejs telefonu MainActivity
-zachowuje własny obiekt ExoPlayer; odtwarzacz usług Android Auto jest
-współdzielony przez TvCarAppService i TvMediaLibraryService.
+Wersja 2.10.0 współdzieli jeden obiekt ExoPlayer pomiędzy głównym
+interfejsem telefonu, TvCarAppService oraz TvMediaLibraryService. Odtwarzanie
+rozpoczęte na telefonie uruchamia usługę sesji Media3. System może dzięki temu
+wyświetlać powiadomienie multimedialne na ekranie blokady i w panelu
+powiadomień, z nazwą kanału, kategorią oraz standardowymi przyciskami
+sterowania (odtwarzanie/pauza, poprzedni i następny kanał). Dotknięcie
+powiadomienia otwiera aplikację. Zatrzymanie odtwarzania czyści bieżącą
+pozycję sesji. Wyświetlanie powiadomienia zależy również od ustawień
+powiadomień i ograniczeń usług działających na pierwszym planie w Androidzie.
+

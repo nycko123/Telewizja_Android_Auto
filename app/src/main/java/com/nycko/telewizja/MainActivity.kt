@@ -54,11 +54,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import kotlinx.coroutines.Dispatchers
@@ -67,6 +64,8 @@ import java.io.BufferedReader
 import java.io.InputStreamReader
 import org.json.JSONArray
 import org.json.JSONObject
+import com.nycko.telewizja.car.CarChannel
+import com.nycko.telewizja.car.TvPlaybackEngine
 import com.nycko.telewizja.update.exportUpdateSettings
 import com.nycko.telewizja.update.restoreUpdateSettings
 
@@ -275,12 +274,11 @@ private fun TvHome() {
 
     BackHandler(enabled = isFullscreen, onBack = { exitFullscreen() })
 
+    // Telefon i Android Auto korzystają z jednego odtwarzacza. Dzięki temu
+    // MediaLibraryService widzi także kanały uruchamiane z głównego interfejsu
+    // aplikacji i może publikować systemowe powiadomienie multimedialne.
     val player = remember {
-        ExoPlayer.Builder(context).build()
-    }
-
-    DisposableEffect(player) {
-        onDispose { player.release() }
+        TvPlaybackEngine.player(context)
     }
 
     LaunchedEffect(Unit) {
@@ -300,16 +298,17 @@ private fun TvHome() {
     LaunchedEffect(selected?.url, selected?.userAgent, selected?.referer) {
         val channel = selected ?: return@LaunchedEffect
         try {
-            val headers = mutableMapOf<String, String>()
-            if (channel.referer.isNotBlank()) headers["Referer"] = channel.referer
-            val factory = DefaultHttpDataSource.Factory()
-                .setUserAgent(channel.userAgent.ifBlank { "TelewizjaAndroid/1.0" })
-                .setDefaultRequestProperties(headers)
-            val mediaSourceFactory = DefaultMediaSourceFactory(context)
-                .setDataSourceFactory(factory)
-            player.setMediaSource(mediaSourceFactory.createMediaSource(MediaItem.fromUri(Uri.parse(channel.url))))
-            player.prepare()
-            player.playWhenReady = true
+            TvPlaybackEngine.play(
+                context,
+                CarChannel(
+                    index = channel.index,
+                    name = channel.name,
+                    group = channel.group,
+                    url = channel.url,
+                    userAgent = channel.userAgent,
+                    referer = channel.referer
+                )
+            )
             error = ""
         } catch (e: Exception) {
             error = "Nie udało się uruchomić kanału: ${e.localizedMessage ?: "błąd odtwarzania"}"

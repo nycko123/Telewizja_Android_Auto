@@ -1,5 +1,7 @@
 package com.nycko.telewizja.car
 
+import android.app.PendingIntent
+import android.content.Intent
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.util.UnstableApi
@@ -8,6 +10,7 @@ import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
+import com.nycko.telewizja.MainActivity
 
 /**
  * Publikuje listę kanałów i aktywną sesję odtwarzania w standardzie Media3.
@@ -78,7 +81,18 @@ class TvMediaLibraryService : MediaLibraryService() {
     override fun onCreate() {
         super.onCreate()
         val player = TvPlaybackEngine.player(this)
-        librarySession = MediaLibrarySession.Builder(this, player, callback).build()
+        val activityIntent = Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val sessionActivity = PendingIntent.getActivity(
+            this,
+            1001,
+            activityIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        librarySession = MediaLibrarySession.Builder(this, player, callback)
+            .setSessionActivity(sessionActivity)
+            .build()
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? {

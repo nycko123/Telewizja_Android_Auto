@@ -1,6 +1,7 @@
 package com.nycko.telewizja.car
 
 import android.content.Context
+import android.content.Intent
 import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
@@ -10,7 +11,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 
 /**
- * Jeden odtwarzacz współdzielony przez interfejs Car App i sesję Media3.
+ * Jeden odtwarzacz współdzielony przez interfejs telefonu, Car App i sesję Media3.
  * Dzięki temu przyciski Android Auto sterują dokładnie tym samym strumieniem,
  * który jest wyświetlany na powierzchni samochodowej.
  */
@@ -34,7 +35,12 @@ object TvPlaybackEngine {
 
     @Synchronized
     fun play(context: Context, channel: CarChannel) {
-        val player = player(context)
+        // Uruchamiamy usługę sesji multimedialnej także przy odtwarzaniu
+        // rozpoczętym z głównego ekranu telefonu. Media3 przejmie obsługę
+        // powiadomienia i przeniesie usługę na pierwszy plan podczas odtwarzania.
+        val appContext = context.applicationContext
+        appContext.startService(Intent(appContext, TvMediaLibraryService::class.java))
+        val player = player(appContext)
         val loaded = CarPlaylist.load(context)
         val playlist = loaded.ifEmpty { listOf(channel) }
         val selectedIndex = playlist.indexOfFirst { it.url == channel.url }
@@ -48,7 +54,7 @@ object TvPlaybackEngine {
                 .setAllowCrossProtocolRedirects(true)
                 .setUserAgent(item.userAgent.ifBlank { "TelewizjaAndroid/2.5.2" })
                 .setDefaultRequestProperties(headers)
-            val sourceFactory = DefaultMediaSourceFactory(context)
+            val sourceFactory = DefaultMediaSourceFactory(appContext)
                 .setDataSourceFactory(dataSourceFactory)
             val mediaItem = MediaItem.Builder()
                 .setUri(item.url)

@@ -1,5 +1,6 @@
 package com.nycko.telewizja
 
+import android.Manifest
 import android.app.Activity
 import androidx.annotation.OptIn
 import android.content.pm.ActivityInfo
@@ -54,6 +55,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.media3.common.Player
@@ -197,12 +199,28 @@ private fun channelsFromJson(array: JSONArray): List<TvChannel> {
 class MainActivity : ComponentActivity() {
     private var pipMode by mutableStateOf(false)
 
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { /* Zgoda jest opcjonalna; odtwarzanie pozostaje dostępne także po odmowie. */ }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Pozwala klawiaturze ekranowej zmniejszać obszar treści zamiast
         // zasłaniać pole wyszukiwania i powodować utratę fokusu.
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         setContent { TvHome(pipMode = pipMode) }
+        requestNotificationPermissionIfNeeded()
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
     }
 
     override fun onResume() {

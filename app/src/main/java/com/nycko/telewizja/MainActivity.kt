@@ -4,6 +4,7 @@ import android.app.Activity
 import androidx.annotation.OptIn
 import android.content.pm.ActivityInfo
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
@@ -18,6 +19,11 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import com.nycko.telewizja.update.ACTION_OPEN_UPDATE_DIALOG
+import com.nycko.telewizja.update.ACTION_INSTALL_UPDATE
+import com.nycko.telewizja.update.EXTRA_INSTALL_ACTION_TOKEN
+import com.nycko.telewizja.update.EXTRA_UPDATE_VERSION
+import com.nycko.telewizja.update.installDownloadedUpdateFromNotification
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.clickable
@@ -196,13 +202,48 @@ private fun channelsFromJson(array: JSONArray): List<TvChannel> {
 
 class MainActivity : ComponentActivity() {
     private var pipMode by mutableStateOf(false)
+    private var updateDialogRequested by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        updateDialogRequested = intent?.action == ACTION_OPEN_UPDATE_DIALOG
+        if (intent?.action == ACTION_INSTALL_UPDATE) {
+            val version = intent?.getStringExtra(EXTRA_UPDATE_VERSION).orEmpty()
+            val token = intent?.getStringExtra(EXTRA_INSTALL_ACTION_TOKEN).orEmpty()
+            if (token.isNotBlank() &&
+                runCatching { installDownloadedUpdateFromNotification(this, version, token) }.isFailure
+            ) {
+                updateDialogRequested = true
+            }
+        }
         // Pozwala klawiaturze ekranowej zmniejszać obszar treści zamiast
         // zasłaniać pole wyszukiwania i powodować utratę fokusu.
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-        setContent { TvHome(pipMode = pipMode) }
+        setContent {
+            TvHome(
+                pipMode = pipMode,
+                openUpdateDialogRequested = updateDialogRequested,
+                onUpdateDialogRequestConsumed = { updateDialogRequested = false }
+            )
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        when (intent.action) {
+            ACTION_OPEN_UPDATE_DIALOG -> updateDialogRequested = true
+            ACTION_INSTALL_UPDATE -> {
+                val version = intent.getStringExtra(EXTRA_UPDATE_VERSION).orEmpty()
+                val token = intent.getStringExtra(EXTRA_INSTALL_ACTION_TOKEN).orEmpty()
+                if (token.isNotBlank() &&
+                    runCatching { installDownloadedUpdateFromNotification(this, version, token) }.isFailure
+                ) {
+                    updateDialogRequested = true
+                }
+            }
+            else -> updateDialogRequested = false
+        }
     }
 
     override fun onResume() {
@@ -247,7 +288,11 @@ class MainActivity : ComponentActivity() {
 
 @OptIn(UnstableApi::class)
 @Composable
-private fun TvHome(pipMode: Boolean) {
+private fun TvHome(
+    pipMode: Boolean,
+    openUpdateDialogRequested: Boolean,
+    onUpdateDialogRequestConsumed: () -> Unit
+) {
     val context = LocalContext.current
     var channels by remember { mutableStateOf<List<TvChannel>>(emptyList()) }
     var selected by remember { mutableStateOf<TvChannel?>(null) }
@@ -273,6 +318,13 @@ private fun TvHome(pipMode: Boolean) {
     var showRestoreChannelsDialog by remember { mutableStateOf(false) }
     var settingsStatus by remember { mutableStateOf("") }
     var showUpdateDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(openUpdateDialogRequested) {
+        if (openUpdateDialogRequested) {
+            showUpdateDialog = true
+            onUpdateDialogRequestConsumed()
+        }
+    }
 
     com.nycko.telewizja.update.UpdateManagerDialog(visible = showUpdateDialog) { showUpdateDialog = false }
 

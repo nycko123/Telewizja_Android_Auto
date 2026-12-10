@@ -1,22 +1,29 @@
-TELEWIZJA ANDROID AUTO – WERSJA RELEASE 2.12.0
+TELEWIZJA ANDROID AUTO – WERSJA RELEASE 2.13.0
 ======================================
 # Tryb pionowy
-![Pion](img/Screenshot_20261207-143543.png)
+[![Tryb pionowy — pełny zrzut](img/thumbs/Screenshot_20261207-143543.png)](img/Screenshot_20261207-143543.png)
 
 # Tryb poziomy i Android Auto
-![Poziom](img/Screenshot_20261207-143611.png)
+[![Tryb poziomy i Android Auto — pełny zrzut](img/thumbs/Screenshot_20261207-143611.png)](img/Screenshot_20261207-143611.png)
 
 # Tryb pełnego ekranu
-![Fullscreen](img/Screenshot_20261207-143554.png)
+[![Tryb pełnego ekranu — pełny zrzut](img/thumbs/Screenshot_20261207-143554.png)](img/Screenshot_20261207-143554.png)
 
 # Pobieranie
 
-**Najnowsza wersja: 2.12.0**
+**Najnowsza wersja: 2.13.0**
 
-[Zobacz wszystkie wydania]
-[https://gitlab.com/nycko123/Telewizja_Android_Auto/-/releases]
+[Zobacz wszystkie wydania](https://gitlab.com/nycko123/Telewizja_Android_Auto/-/releases)
 
 Projekt Android Studio (Kotlin, Jetpack Compose).
+
+## Zmiany w wersji 2.13.0
+
+- Dodano systemowe powiadomienie o nowej wersji, wyświetlane po automatycznym sprawdzeniu dostępności.
+- Powiadomienie pokazuje opis wydania i udostępnia akcje „Pobierz” oraz „Ignoruj”.
+- Pobieranie obsługuje systemowy DownloadManager; po zakończeniu pojawia się powiadomienie z akcją instalacji.
+- Usprawniono ekran aktualizacji o opis wydania, postęp pobierania i status instalacji.
+- Dodano obsługę zgody na powiadomienia na Androidzie 13 i nowszym.
 
 WERSJE NARZĘDZI BUDOWANIA
 -------------------------
@@ -32,8 +39,8 @@ KONFIGURACJA ANDROIDA
 - compileSdk = 37
 - minSdk = 26
 - targetSdk = 35
-- versionCode = 34
-- versionName = 2.12.0
+- versionCode = 35
+- versionName = 2.13.0
 - Java sourceCompatibility / targetCompatibility = 17
 - Kotlin JVM target = 17
 

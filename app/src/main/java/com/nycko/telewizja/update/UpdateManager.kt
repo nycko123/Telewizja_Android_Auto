@@ -5,7 +5,6 @@ import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
-import android.os.Build
 import android.provider.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -143,7 +142,7 @@ private suspend fun downloadApk(context: Context, release: ReleaseInfo): File = 
 }
 
 private fun launchInstaller(context: Context, apk: File) {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !context.packageManager.canRequestPackageInstalls()) {
+    if (!context.packageManager.canRequestPackageInstalls()) {
         val permissionIntent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
             Uri.parse("package:${context.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(permissionIntent)
@@ -191,7 +190,7 @@ fun UpdateManagerDialog(visible: Boolean, onDismiss: () -> Unit) {
             status = "Sprawdzanie wydania w GitLab…"
             val release = fetchLatestRelease()
             latest = release
-            val current = context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "2.11.0"
+            val current = context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "2.11.1"
             updateAvailable = compareVersions(release.version, current) > 0
             if (!updateAvailable) { status = "Masz aktualną wersję ($current)."; return }
             status = "Dostępna wersja ${release.version} (obecna: $current)."

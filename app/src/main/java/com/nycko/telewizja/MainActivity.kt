@@ -212,7 +212,6 @@ class MainActivity : ComponentActivity() {
 
     /** Aktualizuje parametry automatycznego PiP, gdy zmienia się stan odtwarzacza. */
     fun updatePictureInPictureParams() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val active = TvPlaybackEngine.hasActivePlayback()
         val params = PictureInPictureParams.Builder()
             .setAspectRatio(Rational(16, 9))
@@ -227,7 +226,7 @@ class MainActivity : ComponentActivity() {
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
         // Android 8–11 nie obsługuje automatycznego wejścia w PiP.
-        if (Build.VERSION.SDK_INT in Build.VERSION_CODES.O until Build.VERSION_CODES.S &&
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S &&
             TvPlaybackEngine.hasActivePlayback() && !isInPictureInPictureMode
         ) {
             val params = PictureInPictureParams.Builder()

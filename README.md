@@ -11,13 +11,13 @@ TELEWIZJA ANDROID AUTO – WERSJA RELEASE 2.9.0
 
 # Pobieranie
 
-**Najnowsza wersja: 2.11.0**
+**Najnowsza wersja: 2.11.1**
 
 [Zobacz wszystkie wydania]
 [https://gitlab.com/nycko123/Telewizja_Android_Auto/-/releases]
 
 Projekt Android Studio (Kotlin, Jetpack Compose).
-Wersja 2.11.0 dodaje tryb Picture-in-Picture (PiP), zachowując sesję multimedialną wprowadzoną w wersji 2.10.0.
+Wersja 2.11.1 podnosi minimalną wersję Androida do 8.0 (API 26), zachowując tryb Picture-in-Picture (PiP) i sesję multimedialną.
 
 WERSJE NARZĘDZI BUDOWANIA
 -------------------------
@@ -33,8 +33,8 @@ KONFIGURACJA ANDROIDA
 - compileSdk = 37
 - minSdk = 25
 - targetSdk = 35
-- versionCode = 29
-- versionName = 2.11.0
+- versionCode = 30
+- versionName = 2.11.1
 - Java sourceCompatibility / targetCompatibility = 17
 - Kotlin JVM target = 17
 
@@ -57,6 +57,16 @@ KOMPILACJA W ANDROID STUDIO
 
 Wynikowy APK:
 app/build/outputs/apk/debug/app-debug.apk
+
+ZMIANY W WERSJI 2.11.1
+-----------------------------
+1. Podniesiono minimalną obsługiwaną wersję Androida z 7.1 (API 25) do
+   Androida 8.0 (API 26). Aplikacja nie może być instalowana na starszych
+   wersjach systemu.
+2. Usunięto zbędne warunki wykonywania kodu przeznaczonego dla Androida
+   starszego niż 8.0. Tryb PiP jest dostępny na każdej obsługiwanej wersji
+   systemu; automatyczne wejście pozostaje dostępne od Androida 12.
+3. Zwiększono versionCode do 30 i versionName do 2.11.1.
 
 ZMIANY W WERSJI 2.11.0
 -----------------------------

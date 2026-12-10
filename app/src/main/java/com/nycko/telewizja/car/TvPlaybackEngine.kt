@@ -2,6 +2,7 @@ package com.nycko.telewizja.car
 
 import android.content.Context
 import android.content.Intent
+import androidx.core.content.ContextCompat
 import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
@@ -48,7 +49,13 @@ object TvPlaybackEngine {
         // rozpoczętym z głównego ekranu telefonu. Media3 przejmie obsługę
         // powiadomienia i przeniesie usługę na pierwszy plan podczas odtwarzania.
         val appContext = context.applicationContext
-        appContext.startService(Intent(appContext, TvMediaLibraryService::class.java))
+        // Media3 zarządza powiadomieniem i sesją jako usługą odtwarzania
+        // pierwszoplanowego. Zwykłe startService() nie uruchamia poprawnie
+        // ścieżki FGS wymaganej dla odtwarzania w tle na nowszych Androidach.
+        ContextCompat.startForegroundService(
+            appContext,
+            Intent(appContext, TvMediaLibraryService::class.java)
+        )
         val player = player(appContext)
         val loaded = CarPlaylist.load(context)
         val playlist = loaded.ifEmpty { listOf(channel) }

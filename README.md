@@ -17,7 +17,6 @@ TELEWIZJA ANDROID AUTO – WERSJA RELEASE 2.9.1
 [https://gitlab.com/nycko123/Telewizja_Android_Auto/-/releases]
 
 Projekt Android Studio (Kotlin, Jetpack Compose).
-Wersja 2.11.2 podnosi minimalną wersję Androida do 8.0 (API 26), zachowując tryb Picture-in-Picture (PiP) i sesję multimedialną.
 
 WERSJE NARZĘDZI BUDOWANIA
 -------------------------
@@ -57,25 +56,3 @@ KOMPILACJA W ANDROID STUDIO
 
 Wynikowy APK:
 app/build/outputs/apk/debug/app-debug.apk
-
-OBSŁUGA MULTIMEDIÓW
--------------------
-Program współdzieli jeden obiekt ExoPlayer pomiędzy głównym
-interfejsem telefonu, TvCarAppService oraz TvMediaLibraryService. Odtwarzanie
-rozpoczęte na telefonie uruchamia usługę sesji Media3. System może dzięki temu
-wyświetlać powiadomienie multimedialne na ekranie blokady i w panelu
-powiadomień, z nazwą kanału, kategorią oraz standardowymi przyciskami
-sterowania (odtwarzanie/pauza, poprzedni i następny kanał). Dotknięcie
-powiadomienia otwiera aplikację. Zatrzymanie odtwarzania czyści bieżącą
-pozycję sesji. Wyświetlanie powiadomienia zależy również od ustawień
-powiadomień i ograniczeń usług działających na pierwszym planie w Androidzie.
-
-OBSŁUGA PICTURE-IN-PICTURE (PIP)
---------------------------------
-Tryb PiP jest dostępny od Androida 8.0 (API 26). Wymaga aktywnego
-odtwarzania kanału. Na Androidzie 8.0–11.0 wejście do PiP następuje po
-opuszczeniu aplikacji przez użytkownika. Na Androidzie 12 i nowszym system
-może automatycznie przełączyć odtwarzanie do PiP podczas gestu przejścia
-do ekranu głównego. W oknie PiP prezentowany jest sam obraz wideo; po
-powrocie do aplikacji przywracany jest pełny interfejs. Na Androidzie 7.1
-(API 25) tryb PiP nie jest dostępny.

@@ -205,6 +205,7 @@ private fun channelsFromJson(array: JSONArray): List<TvChannel> {
 class MainActivity : ComponentActivity() {
     private var pipMode by mutableStateOf(false)
     private var updateDialogRequested by mutableStateOf(false)
+    private var appResumeGeneration by mutableIntStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -225,6 +226,7 @@ class MainActivity : ComponentActivity() {
             TvHome(
                 pipMode = pipMode,
                 openUpdateDialogRequested = updateDialogRequested,
+                appResumeGeneration = appResumeGeneration,
                 onUpdateDialogRequestConsumed = { updateDialogRequested = false }
             )
         }
@@ -250,6 +252,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        appResumeGeneration += 1
         updatePictureInPictureParams()
     }
 
@@ -293,6 +296,7 @@ class MainActivity : ComponentActivity() {
 private fun TvHome(
     pipMode: Boolean,
     openUpdateDialogRequested: Boolean,
+    appResumeGeneration: Int,
     onUpdateDialogRequestConsumed: () -> Unit
 ) {
     val context = LocalContext.current
@@ -328,7 +332,11 @@ private fun TvHome(
         }
     }
 
-    com.nycko.telewizja.update.UpdateManagerDialog(visible = showUpdateDialog) { showUpdateDialog = false }
+    com.nycko.telewizja.update.UpdateManagerDialog(
+        visible = showUpdateDialog,
+        appResumeGeneration = appResumeGeneration,
+        onDismiss = { showUpdateDialog = false }
+    )
 
     // Wersja bez EPG: jednorazowo usuń bazę ramówki i ustawienia EPG po starszych wersjach.
     LaunchedEffect(Unit) {

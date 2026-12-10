@@ -476,6 +476,48 @@ private fun updateDirectory(context: Context): File =
 private fun updateFile(context: Context, fileName: String): File =
     File(updateDirectory(context), fileName)
 
+private fun clearInstalledDownload(
+    context: Context,
+    version: String,
+    downloadId: Long,
+    fileName: String
+): Boolean {
+    val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as? DownloadManager
+    val downloadEntryRemoved = downloadId <= 0 ||
+        (manager != null && runCatching { manager.remove(downloadId) }.isSuccess)
+    val fileRemoved = fileName.isBlank() || runCatching {
+        val directory = updateDirectory(context).canonicalFile
+        val file = File(directory, fileName).canonicalFile
+        file.parentFile == directory && (!file.exists() || file.delete())
+    }.getOrDefault(false)
+    val cleanupSucceeded = downloadEntryRemoved && fileRemoved
+
+    val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    val stateStillMatches = prefs.getLong(KEY_DOWNLOAD_ID, -1L) == downloadId &&
+        prefs.getString(KEY_DOWNLOAD_VERSION, null) == version
+    val notifiedVersion = prefs.getString(KEY_NOTIFIED_UPDATE_VERSION, null)
+    val ignoredVersion = prefs.getString(KEY_IGNORED_UPDATE_VERSION, null)
+    if (cleanupSucceeded && stateStillMatches) {
+        prefs.edit()
+            .remove(KEY_DOWNLOAD_ID)
+            .remove(KEY_DOWNLOAD_VERSION)
+            .remove(KEY_DOWNLOAD_FILE)
+            .remove(KEY_AUTO_INSTALL_ATTEMPTED_ID)
+            .remove(KEY_INSTALL_ACTION_TOKEN)
+            .apply()
+    }
+    if (notifiedVersion == version || ignoredVersion == version) {
+        val editor = prefs.edit()
+        if (notifiedVersion == version) editor.remove(KEY_NOTIFIED_UPDATE_VERSION)
+        if (ignoredVersion == version) editor.remove(KEY_IGNORED_UPDATE_VERSION)
+        editor.apply()
+    }
+    if (notifiedVersion == version) {
+        cancelUpdateNotification(context)
+    }
+    return cleanupSucceeded
+}
+
 private fun queryDownload(context: Context, downloadId: Long): DownloadSnapshot? {
     val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as? DownloadManager ?: return null
     val cursor = manager.query(DownloadManager.Query().setFilterById(downloadId)) ?: return null
@@ -649,7 +691,11 @@ private fun UpdateOptionRow(
 }
 
 @Composable
-fun UpdateManagerDialog(visible: Boolean, onDismiss: () -> Unit) {
+fun UpdateManagerDialog(
+    visible: Boolean,
+    appResumeGeneration: Int,
+    onDismiss: () -> Unit
+) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
     val scope = rememberCoroutineScope()
@@ -820,6 +866,34 @@ fun UpdateManagerDialog(visible: Boolean, onDismiss: () -> Unit) {
         }
     }
 
+    LaunchedEffect(appResumeGeneration) {
+        val installed = installedVersion(context)
+        currentVersion = installed
+        val storedVersion = prefs.getString(KEY_DOWNLOAD_VERSION, "").orEmpty()
+        if (storedVersion.isBlank() || compareVersions(installed, storedVersion) < 0) return@LaunchedEffect
+
+        val storedId = prefs.getLong(KEY_DOWNLOAD_ID, -1L)
+        val storedFileName = prefs.getString(KEY_DOWNLOAD_FILE, "").orEmpty()
+        val cleanupSucceeded = withContext(Dispatchers.IO) {
+            clearInstalledDownload(context, storedVersion, storedId, storedFileName)
+        }
+        val localDownloadMatches = downloadId == storedId && downloadVersion == storedVersion
+        if (cleanupSucceeded && localDownloadMatches) {
+            downloadId = -1L
+            downloadVersion = ""
+            downloadFileName = ""
+            downloadSnapshot = null
+            downloadVerified = false
+        }
+        if (localDownloadMatches) errorMessage = ""
+        updateAvailable = latest?.let { compareVersions(it.version, installed) > 0 } ?: false
+        statusMessage = if (updateAvailable) {
+            "Dostępna jest nowsza wersja aplikacji."
+        } else {
+            "Masz aktualną wersję ($installed)."
+        }
+    }
+
     LaunchedEffect(dialogVisible, downloadId) {
         if (!dialogVisible || downloadId <= 0) return@LaunchedEffect
         while (true) {
@@ -845,8 +919,11 @@ fun UpdateManagerDialog(visible: Boolean, onDismiss: () -> Unit) {
         if (prefs.getBoolean(KEY_AUTO_CHECK, true)) checkAndMaybeDownload(automatic = true)
     }
 
-    val downloadActive = isDownloadActive(downloadSnapshot)
-    val downloadedReady = downloadSnapshot?.status == DownloadManager.STATUS_SUCCESSFUL &&
+    val downloadedReleaseInstalled = downloadVersion.isNotBlank() &&
+        compareVersions(downloadVersion, currentVersion) <= 0
+    val downloadActive = !downloadedReleaseInstalled && isDownloadActive(downloadSnapshot)
+    val downloadedReady = !downloadedReleaseInstalled &&
+        downloadSnapshot?.status == DownloadManager.STATUS_SUCCESSFUL &&
         downloadVerified && downloadVersion.isNotBlank() &&
         compareVersions(downloadVersion, currentVersion) > 0 &&
         (latest == null || latest?.version == downloadVersion)
@@ -875,14 +952,15 @@ fun UpdateManagerDialog(visible: Boolean, onDismiss: () -> Unit) {
             busy -> "Sprawdzam aktualizacje"
             downloadActive -> "Pobieranie aktualizacji"
             downloadedReady -> "Aktualizacja gotowa do instalacji"
-            downloadSnapshot?.status == DownloadManager.STATUS_FAILED -> "Nie udało się pobrać aktualizacji"
+            !downloadedReleaseInstalled &&
+                downloadSnapshot?.status == DownloadManager.STATUS_FAILED -> "Nie udało się pobrać aktualizacji"
             updateAvailable -> "Dostępna aktualizacja Telewizji"
             latest != null -> "Masz aktualną wersję"
             else -> "Aktualizacje Telewizji"
         }
         val detail = when {
             errorMessage.isNotBlank() -> errorMessage
-            downloadSnapshot != null && downloadId > 0 -> downloadStatusText(
+            !downloadedReleaseInstalled && downloadSnapshot != null && downloadId > 0 -> downloadStatusText(
                 downloadSnapshot!!,
                 downloadVersion.ifBlank { latest?.version ?: "" }
             )

@@ -8,6 +8,8 @@ import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
 import android.os.Build
+import android.app.PictureInPictureParams
+import android.util.Rational
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.WindowManager
@@ -54,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
@@ -192,18 +195,60 @@ private fun channelsFromJson(array: JSONArray): List<TvChannel> {
 }
 
 class MainActivity : ComponentActivity() {
+    private var pipMode by mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Pozwala klawiaturze ekranowej zmniejszać obszar treści zamiast
         // zasłaniać pole wyszukiwania i powodować utratę fokusu.
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-        setContent { TvHome() }
+        setContent { TvHome(pipMode = pipMode) }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updatePictureInPictureParams()
+    }
+
+    /** Aktualizuje parametry automatycznego PiP, gdy zmienia się stan odtwarzacza. */
+    fun updatePictureInPictureParams() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val active = TvPlaybackEngine.hasActivePlayback()
+        val params = PictureInPictureParams.Builder()
+            .setAspectRatio(Rational(16, 9))
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            params.setAutoEnterEnabled(active)
+            params.setSeamlessResizeEnabled(true)
+        }
+        setPictureInPictureParams(params.build())
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        // Android 8–11 nie obsługuje automatycznego wejścia w PiP.
+        if (Build.VERSION.SDK_INT in Build.VERSION_CODES.O until Build.VERSION_CODES.S &&
+            TvPlaybackEngine.hasActivePlayback() && !isInPictureInPictureMode
+        ) {
+            val params = PictureInPictureParams.Builder()
+                .setAspectRatio(Rational(16, 9))
+                .build()
+            enterPictureInPictureMode(params)
+        }
+    }
+
+    override fun onPictureInPictureModeChanged(
+        isInPictureInPictureMode: Boolean,
+        newConfig: Configuration
+    ) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        pipMode = isInPictureInPictureMode
     }
 }
 
 @OptIn(UnstableApi::class)
 @Composable
-private fun TvHome() {
+private fun TvHome(pipMode: Boolean) {
     val context = LocalContext.current
     var channels by remember { mutableStateOf<List<TvChannel>>(emptyList()) }
     var selected by remember { mutableStateOf<TvChannel?>(null) }
@@ -279,6 +324,25 @@ private fun TvHome() {
     // aplikacji i może publikować systemowe powiadomienie multimedialne.
     val player = remember {
         TvPlaybackEngine.player(context)
+    }
+
+    // Android 12+ wymaga aktualnych parametrów przed gestem przejścia do ekranu
+    // głównego, aby system mógł automatycznie umieścić aktywne wideo w PiP.
+    DisposableEffect(player, activity) {
+        val listener = object : Player.Listener {
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                (activity as? MainActivity)?.updatePictureInPictureParams()
+            }
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                (activity as? MainActivity)?.updatePictureInPictureParams()
+            }
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                (activity as? MainActivity)?.updatePictureInPictureParams()
+            }
+        }
+        player.addListener(listener)
+        (activity as? MainActivity)?.updatePictureInPictureParams()
+        onDispose { player.removeListener(listener) }
     }
 
     LaunchedEffect(Unit) {
@@ -497,7 +561,17 @@ private fun TvHome() {
             )
         }
         Surface(Modifier.fillMaxSize()) {
-            if (isFullscreen && selected != null) {
+            if (pipMode) {
+                // W trybie PiP pozostaje wyłącznie obraz; lista i pozostałe
+                // elementy interfejsu nie zajmują małego okna systemowego.
+                Box(Modifier.fillMaxSize().background(Color.Black)) {
+                    PlayerVideoSurface(
+                        player = player,
+                        modifier = Modifier.fillMaxSize(),
+                        onDoubleTap = {}
+                    )
+                }
+            } else if (isFullscreen && selected != null) {
                 FullscreenPlayer(
                     player = player,
                     onExitFullscreen = { exitFullscreen() }

@@ -191,7 +191,7 @@ fun UpdateManagerDialog(visible: Boolean, onDismiss: () -> Unit) {
             status = "Sprawdzanie wydania w GitLab…"
             val release = fetchLatestRelease()
             latest = release
-            val current = context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "2.10.0"
+            val current = context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "2.11.0"
             updateAvailable = compareVersions(release.version, current) > 0
             if (!updateAvailable) { status = "Masz aktualną wersję ($current)."; return }
             status = "Dostępna wersja ${release.version} (obecna: $current)."

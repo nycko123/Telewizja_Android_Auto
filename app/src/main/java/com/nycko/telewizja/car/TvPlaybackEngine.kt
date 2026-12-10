@@ -5,6 +5,7 @@ import android.content.Intent
 import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
@@ -27,6 +28,14 @@ object TvPlaybackEngine {
     }
 
     fun channels(): List<CarChannel> = activeChannels
+
+    /** Informuje, czy istnieje aktywna pozycja, którą można pokazać w PiP. */
+    fun hasActivePlayback(): Boolean {
+        val player = sharedPlayer ?: return false
+        return player.mediaItemCount > 0 && player.playWhenReady &&
+            player.playbackState != Player.STATE_IDLE &&
+            player.playbackState != Player.STATE_ENDED
+    }
 
     fun currentChannel(): CarChannel? {
         val p = sharedPlayer ?: return null

@@ -11,13 +11,13 @@ TELEWIZJA ANDROID AUTO – WERSJA RELEASE 2.9.0
 
 # Pobieranie
 
-**Najnowsza wersja: 2.10.0**
+**Najnowsza wersja: 2.11.0**
 
 [Zobacz wszystkie wydania]
 [https://gitlab.com/nycko123/Telewizja_Android_Auto/-/releases]
 
 Projekt Android Studio (Kotlin, Jetpack Compose).
-Wersja 2.10.0 dodaje systemową sesję multimedialną także dla odtwarzania uruchamianego na telefonie.
+Wersja 2.11.0 dodaje tryb Picture-in-Picture (PiP), zachowując sesję multimedialną wprowadzoną w wersji 2.10.0.
 
 WERSJE NARZĘDZI BUDOWANIA
 -------------------------
@@ -33,8 +33,8 @@ KONFIGURACJA ANDROIDA
 - compileSdk = 37
 - minSdk = 25
 - targetSdk = 35
-- versionCode = 28
-- versionName = 2.10.0
+- versionCode = 29
+- versionName = 2.11.0
 - Java sourceCompatibility / targetCompatibility = 17
 - Kotlin JVM target = 17
 
@@ -57,6 +57,17 @@ KOMPILACJA W ANDROID STUDIO
 
 Wynikowy APK:
 app/build/outputs/apk/debug/app-debug.apk
+
+ZMIANY W WERSJI 2.11.0
+-----------------------------
+1. Dodano obsługę obrazu w obrazie (Picture-in-Picture) dla odtwarzania
+   uruchomionego na telefonie. Na Androidzie 8–11 tryb PiP uruchamia się przy
+   opuszczeniu aplikacji podczas aktywnego odtwarzania; na Androidzie 12 i
+   nowszym system może przełączyć aktywne wideo do PiP automatycznie.
+2. W oknie PiP pozostaje obraz wideo, a lista kanałów i pozostałe elementy
+   interfejsu są ukrywane. Odtwarzanie korzysta z tego samego współdzielonego
+   odtwarzacza Media3.
+3. Włączono deklarację obsługi PiP i możliwość zmiany rozmiaru aktywności.
 
 ZMIANY W WERSJI 2.10.0
 ----------------------
@@ -155,3 +166,12 @@ powiadomienia otwiera aplikację. Zatrzymanie odtwarzania czyści bieżącą
 pozycję sesji. Wyświetlanie powiadomienia zależy również od ustawień
 powiadomień i ograniczeń usług działających na pierwszym planie w Androidzie.
 
+OBSŁUGA PICTURE-IN-PICTURE (PIP)
+--------------------------------
+Tryb PiP jest dostępny od Androida 8.0 (API 26). Wymaga aktywnego
+odtwarzania kanału. Na Androidzie 8.0–11.0 wejście do PiP następuje po
+opuszczeniu aplikacji przez użytkownika. Na Androidzie 12 i nowszym system
+może automatycznie przełączyć odtwarzanie do PiP podczas gestu przejścia
+do ekranu głównego. W oknie PiP prezentowany jest sam obraz wideo; po
+powrocie do aplikacji przywracany jest pełny interfejs. Na Androidzie 7.1
+(API 25) tryb PiP nie jest dostępny.

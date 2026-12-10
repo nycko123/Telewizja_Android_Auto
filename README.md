@@ -30,10 +30,10 @@ WERSJE NARZĘDZI BUDOWANIA
 KONFIGURACJA ANDROIDA
 ---------------------
 - compileSdk = 37
-- minSdk = 25
+- minSdk = 26
 - targetSdk = 35
-- versionCode = 31
-- versionName = 2.11.2
+- versionCode = 33
+- versionName = 2.11.4
 - Java sourceCompatibility / targetCompatibility = 17
 - Kotlin JVM target = 17
 
@@ -56,3 +56,12 @@ KOMPILACJA W ANDROID STUDIO
 
 Wynikowy APK:
 app/build/outputs/apk/debug/app-debug.apk
+
+OBSŁUGA PICTURE-IN-PICTURE (PIP)
+--------------------------------
+Tryb PiP jest dostępny od Androida 8.0 (API 26). Wymaga aktywnego
+odtwarzania kanału. Na Androidzie 8.0–11.0 wejście do PiP następuje po
+opuszczeniu aplikacji przez użytkownika. Na Androidzie 12 i nowszym system
+może automatycznie przełączyć odtwarzanie do PiP podczas gestu przejścia
+do ekranu głównego. W oknie PiP prezentowany jest sam obraz wideo; po
+powrocie do aplikacji przywracany jest pełny interfejs. 

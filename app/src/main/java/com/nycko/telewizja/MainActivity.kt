@@ -75,6 +75,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 import com.nycko.telewizja.car.CarChannel
 import com.nycko.telewizja.car.TvPlaybackEngine
+import com.nycko.telewizja.car.TvPlaybackStatus
+import com.nycko.telewizja.car.TvPlaybackUiState
 import com.nycko.telewizja.update.exportUpdateSettings
 import com.nycko.telewizja.update.restoreUpdateSettings
 
@@ -376,6 +378,7 @@ private fun TvHome(
     val player = remember {
         TvPlaybackEngine.player(context)
     }
+    val playbackUiState by TvPlaybackEngine.playbackUiState.collectAsState()
 
     // Android 12+ wymaga aktualnych parametrów przed gestem przejścia do ekranu
     // głównego, aby system mógł automatycznie umieścić aktywne wideo w PiP.
@@ -625,6 +628,8 @@ private fun TvHome(
             } else if (isFullscreen && selected != null) {
                 FullscreenPlayer(
                     player = player,
+                    playbackUiState = playbackUiState,
+                    onRetryPlayback = { TvPlaybackEngine.retry() },
                     onExitFullscreen = { exitFullscreen() }
                 )
             } else BoxWithConstraints(
@@ -877,6 +882,8 @@ private fun TvHome(
                                     selected = selected,
                                     player = player,
                                     error = error,
+                                    playbackUiState = playbackUiState,
+                                    onRetryPlayback = { TvPlaybackEngine.retry() },
                                     onEnterFullscreen = { enterFullscreen() },
                                     fitToAvailableSpace = true,
                                     modifier = Modifier.weight(1f).fillMaxWidth()
@@ -900,6 +907,8 @@ private fun TvHome(
                         if (selected != null) {
                             PlayerPanel(
                                 selected, player, error,
+                                playbackUiState,
+                                onRetryPlayback = { TvPlaybackEngine.retry() },
                                 onEnterFullscreen = { enterFullscreen() },
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -1036,6 +1045,8 @@ private fun PlayerPanel(
     selected: TvChannel?,
     player: ExoPlayer,
     error: String,
+    playbackUiState: TvPlaybackUiState,
+    onRetryPlayback: () -> Unit,
     onEnterFullscreen: () -> Unit,
     modifier: Modifier = Modifier,
     fitToAvailableSpace: Boolean = false
@@ -1126,7 +1137,14 @@ private fun PlayerPanel(
                 }
             }
         }
-        if (error.isNotBlank()) {
+        if (selected != null) {
+            PlaybackStatusLabel(
+                state = playbackUiState,
+                onRetry = onRetryPlayback,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        if (error.isNotBlank() && playbackUiState.status != TvPlaybackStatus.ERROR) {
             Text(
                 error,
                 color = MaterialTheme.colorScheme.error,
@@ -1142,6 +1160,8 @@ private fun PlayerPanel(
 @Composable
 private fun FullscreenPlayer(
     player: ExoPlayer,
+    playbackUiState: TvPlaybackUiState,
+    onRetryPlayback: () -> Unit,
     onExitFullscreen: () -> Unit
 ) {
     Box(
@@ -1154,6 +1174,20 @@ private fun FullscreenPlayer(
             modifier = Modifier.fillMaxSize(),
             onDoubleTap = onExitFullscreen
         )
+        if (playbackUiState.status != TvPlaybackStatus.PLAYING &&
+            playbackUiState.status != TvPlaybackStatus.READY &&
+            playbackUiState.status != TvPlaybackStatus.PAUSED
+        ) {
+            PlaybackStatusLabel(
+                state = playbackUiState,
+                onRetry = onRetryPlayback,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .padding(12.dp),
+                fullscreen = true
+            )
+        }
         IconButton(
             onClick = onExitFullscreen,
             modifier = Modifier
@@ -1166,6 +1200,58 @@ private fun FullscreenPlayer(
                 contentDescription = "Wyjdź z pełnego ekranu",
                 tint = Color.White
             )
+        }
+    }
+}
+
+@Composable
+private fun PlaybackStatusLabel(
+    state: TvPlaybackUiState,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+    fullscreen: Boolean = false
+) {
+    val message = when (state.status) {
+        TvPlaybackStatus.IDLE -> "Odtwarzacz gotowy"
+        TvPlaybackStatus.PREPARING -> "Łączenie ze strumieniem…"
+        TvPlaybackStatus.BUFFERING -> "Buforowanie…"
+        TvPlaybackStatus.PLAYING -> "Odtwarzanie"
+        TvPlaybackStatus.READY -> "Połączono"
+        TvPlaybackStatus.PAUSED -> "Wstrzymano"
+        TvPlaybackStatus.WAITING_FOR_NETWORK -> "Brak internetu — wznowię po odzyskaniu połączenia."
+        TvPlaybackStatus.RECONNECTING -> "Ponawiam połączenie (${state.retryAttempt}/5)…"
+        TvPlaybackStatus.ERROR -> state.message ?: "Nie udało się wznowić odtwarzania."
+        TvPlaybackStatus.ENDED -> "Strumień zakończył się."
+    }
+    val isError = state.status == TvPlaybackStatus.ERROR
+
+    Row(
+        modifier = modifier
+            .padding(horizontal = 8.dp, vertical = 4.dp)
+            .then(
+                if (fullscreen) {
+                    Modifier.background(Color.Black.copy(alpha = 0.68f), RoundedCornerShape(12.dp))
+                } else {
+                    Modifier
+                }
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            message,
+            modifier = Modifier.weight(1f),
+            color = if (fullscreen) Color.White else if (isError) {
+                MaterialTheme.colorScheme.error
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            style = MaterialTheme.typography.bodySmall,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+        if (isError) {
+            TextButton(onClick = onRetry) { Text("Spróbuj ponownie") }
         }
     }
 }

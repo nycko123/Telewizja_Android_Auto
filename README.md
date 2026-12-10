@@ -1,4 +1,4 @@
-TELEWIZJA ANDROID AUTO – WERSJA RELEASE 2.13.0
+TELEWIZJA ANDROID AUTO – WERSJA RELEASE 2.14.0
 ======================================
 # Tryb pionowy
 [![Tryb pionowy — pełny zrzut](img/thumbs/Screenshot_20261207-143543.png)](img/Screenshot_20261207-143543.png)
@@ -11,11 +11,20 @@ TELEWIZJA ANDROID AUTO – WERSJA RELEASE 2.13.0
 
 # Pobieranie
 
-**Najnowsza wersja: 2.13.0**
+**Najnowsza wersja: 2.14.0**
 
 [Zobacz wszystkie wydania](https://gitlab.com/nycko123/Telewizja_Android_Auto/-/releases)
 
 Projekt Android Studio (Kotlin, Jetpack Compose).
+
+## Zmiany w wersji 2.14.0
+
+Zmiany od wersji 2.13.0:
+
+- Dodano automatyczne wznawianie odtwarzania po odzyskaniu połączenia z internetem.
+- Dodano ponawianie połączenia z rosnącymi odstępami; po nieudanych próbach można wznowić je ręcznie.
+- Dodano czytelne statusy odtwarzania: łączenie, buforowanie, oczekiwanie na internet, ponawianie i błąd.
+- Ręczne wstrzymanie odtwarzania nie jest automatycznie cofane.
 
 ## Zmiany w wersji 2.13.0
 
@@ -39,8 +48,8 @@ KONFIGURACJA ANDROIDA
 - compileSdk = 37
 - minSdk = 26
 - targetSdk = 35
-- versionCode = 35
-- versionName = 2.13.0
+- versionCode = 36
+- versionName = 2.14.0
 - Java sourceCompatibility / targetCompatibility = 17
 - Kotlin JVM target = 17
 

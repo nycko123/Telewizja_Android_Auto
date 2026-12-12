@@ -75,6 +75,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import com.nycko.telewizja.car.CarChannel
 import com.nycko.telewizja.car.TvPlaybackEngine
+import com.nycko.telewizja.car.TvMediaLibraryService
 import com.nycko.telewizja.car.TvPlaybackStatus
 import com.nycko.telewizja.car.TvPlaybackUiState
 import com.nycko.telewizja.update.exportUpdateSettings
@@ -289,6 +290,15 @@ class MainActivity : ComponentActivity() {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         pipMode = isInPictureInPictureMode
     }
+
+    /** Kończy zadanie aplikacji bez uruchamiania PiP i bez pozostawiania dźwięku w tle. */
+    fun closeApplication() {
+        // Najpierw zatrzymujemy wspólny odtwarzacz, z którego korzysta także Android Auto.
+        TvPlaybackEngine.stop()
+        stopService(Intent(this, TvMediaLibraryService::class.java))
+        updatePictureInPictureParams()
+        finishAndRemoveTask()
+    }
 }
 
 @OptIn(UnstableApi::class)
@@ -378,7 +388,16 @@ private fun TvHome(
         }
     }
 
-    BackHandler(enabled = isFullscreen, onBack = { exitFullscreen() })
+    // Wstecz zawsze zamyka aplikację. PiP pozostaje zarezerwowany dla Home/
+    // gestu opuszczenia aplikacji, a wspólny odtwarzacz jest jawnie zatrzymywany.
+    BackHandler(enabled = true) {
+        (activity as? MainActivity)?.closeApplication()
+            ?: run {
+                TvPlaybackEngine.stop()
+                context.stopService(Intent(context, TvMediaLibraryService::class.java))
+                activity?.finishAndRemoveTask()
+            }
+    }
 
     // Telefon i Android Auto korzystają z jednego odtwarzacza. Dzięki temu
     // MediaLibraryService widzi także kanały uruchamiane z głównego interfejsu

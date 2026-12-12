@@ -1,4 +1,4 @@
-TELEWIZJA ANDROID AUTO – WERSJA RELEASE 2.14.1
+TELEWIZJA ANDROID AUTO – WERSJA RELEASE 2.14.2
 ======================================
 # Tryb pionowy
 [![Tryb pionowy — pełny zrzut](img/thumbs/Screenshot_20261207-143543.png)](img/Screenshot_20261207-143543.png)
@@ -11,7 +11,7 @@ TELEWIZJA ANDROID AUTO – WERSJA RELEASE 2.14.1
 
 # Pobieranie
 
-**Najnowsza wersja: 2.14.1**
+**Najnowsza wersja: 2.14.2**
 
 [Zobacz wszystkie wydania](https://gitlab.com/nycko123/Telewizja_Android_Auto/-/releases)
 
@@ -56,8 +56,8 @@ KONFIGURACJA ANDROIDA
 - compileSdk = 37
 - minSdk = 26
 - targetSdk = 35
-- versionCode = 37
-- versionName = 2.14.1
+- versionCode = 38
+- versionName = 2.14.2
 - Java sourceCompatibility / targetCompatibility = 17
 - Kotlin JVM target = 17
 

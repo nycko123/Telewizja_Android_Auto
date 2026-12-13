@@ -25,13 +25,38 @@ class PlayerScreen(
         val navigationInfo = MessageInfo.Builder(activeChannel.name)
             .build()
 
+        val playbackAction = if (session.isPlaying()) {
+            Action.Builder().setTitle("Pauza").setOnClickListener {
+                session.togglePlayback()
+                invalidate()
+            }.build()
+        } else {
+            Action.Builder().setTitle("Odtwórz").setOnClickListener {
+                session.togglePlayback()
+                invalidate()
+            }.build()
+        }
+
         return NavigationTemplate.Builder()
             .setNavigationInfo(navigationInfo)
             .setActionStrip(
                 ActionStrip.Builder()
                     .addAction(
+                        Action.Builder().setTitle("Poprzedni").setOnClickListener {
+                            session.previousChannel()
+                            invalidate()
+                        }.build()
+                    )
+                    .addAction(playbackAction)
+                    .addAction(
+                        Action.Builder().setTitle("Następny").setOnClickListener {
+                            session.nextChannel()
+                            invalidate()
+                        }.build()
+                    )
+                    .addAction(
                         Action.Builder()
-                            .setTitle("Lista")
+                            .setTitle("Stop")
                             .setOnClickListener {
                                 session.stop()
                                 screenManager.pop()

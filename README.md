@@ -1,4 +1,4 @@
-TELEWIZJA ANDROID AUTO – WERSJA RELEASE 2.15.3
+TELEWIZJA ANDROID AUTO – WERSJA RELEASE 2.14.2
 ======================================
 # Tryb pionowy
 [![Tryb pionowy — pełny zrzut](img/thumbs/Screenshot_20261207-143543.png)](img/Screenshot_20261207-143543.png)
@@ -11,28 +11,11 @@ TELEWIZJA ANDROID AUTO – WERSJA RELEASE 2.15.3
 
 # Pobieranie
 
-**Najnowsza wersja: 2.15.3**
+**Najnowsza wersja: 2.14.2**
 
 [Zobacz wszystkie wydania](https://gitlab.com/nycko123/Telewizja_Android_Auto/-/releases)
 
 Projekt Android Studio (Kotlin, Jetpack Compose).
-
-## Zmiany w wersji 2.15.3
-
-Zmiany i usprawnienia dla interfejsu Android Auto:
-
-- Dodano obsługę kategorii oraz filtrowanie ulubionych kanałów („★ Ulubione”) na ekranie samochodowym.
-- Dodano dedykowany ekran wyszukiwania kanałów (`SearchTemplate`) wyszukujący po nazwie, kategorii oraz adresie URL.
-- Dodano stronicowanie list kanałów i kategorii uwzględniające limity interfejsu samochodowego (`ConstraintManager`).
-- Dodano szybki powrót do aktywnego odtwarzania („Wróć do obrazu”) na górze listy kanałów w Android Auto.
-- Uproszczono nawigację na ekranie odtwarzacza samochodowego (`PlayerScreen`).
-
-## Zmiany w wersji 2.14.2
-
-Poprawki odtwarzania i zamykania aplikacji:
-
-- Poprawiono zamykanie aplikacji oraz zatrzymywanie odtwarzania po naciśnięciu przycisku Wstecz.
-- Odtwarzacz systemowy (`TvPlaybackEngine`) oraz usługa mediów (`TvMediaLibraryService`) są jawnie zatrzymywane przy wyjściu, co zapobiega pozostawaniu odtwarzania w tle.
 
 ## Zmiany w wersji 2.14.1
 
@@ -73,8 +56,8 @@ KONFIGURACJA ANDROIDA
 - compileSdk = 37
 - minSdk = 26
 - targetSdk = 35
-- versionCode = 43
-- versionName = 2.15.3
+- versionCode = 38
+- versionName = 2.14.2
 - Java sourceCompatibility / targetCompatibility = 17
 - Kotlin JVM target = 17
 

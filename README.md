@@ -1,4 +1,4 @@
-TELEWIZJA ANDROID AUTO – WERSJA RELEASE 2.15.0
+TELEWIZJA ANDROID AUTO – WERSJA RELEASE 2.15.1
 ======================================
 # Tryb pionowy
 [![Tryb pionowy — pełny zrzut](img/thumbs/Screenshot_20261207-143543.png)](img/Screenshot_20261207-143543.png)
@@ -11,11 +11,18 @@ TELEWIZJA ANDROID AUTO – WERSJA RELEASE 2.15.0
 
 # Pobieranie
 
-**Najnowsza wersja: 2.15.0**
+**Najnowsza wersja: 2.15.1**
 
 [Zobacz wszystkie wydania](https://gitlab.com/nycko123/Telewizja_Android_Auto/-/releases)
 
 Projekt Android Studio (Kotlin, Jetpack Compose).
+
+## Zmiany w wersji 2.15.1
+
+Aktualizacja bibliotek i poprawki stabilności:
+
+- Zaktualizowano biblioteki Jetpack Compose (BOM 2025.02.00), Activity Compose 1.10.1 oraz Core KTX 1.16.0.
+- Podniesiono wersję kodu aplikacji (`versionCode = 44`).
 
 ## Zmiany w wersji 2.15.0
 
@@ -73,16 +80,16 @@ KONFIGURACJA ANDROIDA
 - compileSdk = 37
 - minSdk = 26
 - targetSdk = 35
-- versionCode = 40
-- versionName = 2.15.0
+- versionCode = 44
+- versionName = 2.15.1
 - Java sourceCompatibility / targetCompatibility = 17
 - Kotlin JVM target = 17
 
 ZASTOSOWANE BIBLIOTEKI
 ----------------------
-- Compose BOM 2024.12.01
-- Activity Compose 1.10.0
-- Core KTX 1.15.0
+- Compose BOM 2025.02.00
+- Activity Compose 1.10.1
+- Core KTX 1.16.0
 - Lifecycle Runtime KTX 2.11.1
 - Media3 1.11.1
 - Android Car App Library 1.7.0

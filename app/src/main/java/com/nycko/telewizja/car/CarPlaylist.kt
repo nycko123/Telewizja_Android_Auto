@@ -13,6 +13,9 @@ data class CarChannel(
 
 object CarPlaylist {
 
+    fun favoriteKey(channel: CarChannel): String =
+        channel.name.trim() + "||" + channel.url.trim()
+
     fun load(context: Context): List<CarChannel> {
         val saved = context.getFileStreamPath("playlist_current.m3u")
         val text = if (saved.exists()) {

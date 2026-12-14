@@ -22,7 +22,7 @@ Projekt Android Studio (Kotlin, Jetpack Compose).
 Aktualizacja bibliotek i poprawki stabilności:
 
 - Zaktualizowano biblioteki Jetpack Compose (BOM 2025.02.00), Activity Compose 1.10.1 oraz Core KTX 1.16.0.
-- Podniesiono wersję kodu aplikacji (`versionCode = 44`).
+- Podniesiono wersję kodu aplikacji (`versionCode = 43`).
 
 ## Zmiany w wersji 2.15.0
 
@@ -80,7 +80,7 @@ KONFIGURACJA ANDROIDA
 - compileSdk = 37
 - minSdk = 26
 - targetSdk = 35
-- versionCode = 44
+- versionCode = 43
 - versionName = 2.15.1
 - Java sourceCompatibility / targetCompatibility = 17
 - Kotlin JVM target = 17

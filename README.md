@@ -1,4 +1,4 @@
-TELEWIZJA ANDROID AUTO – WERSJA RELEASE 2.16.0
+TELEWIZJA ANDROID AUTO – WERSJA RELEASE 2.15.1
 ======================================
 # Tryb pionowy
 [![Tryb pionowy — pełny zrzut](img/thumbs/Screenshot_20261207-143543.png)](img/Screenshot_20261207-143543.png)
@@ -11,18 +11,11 @@ TELEWIZJA ANDROID AUTO – WERSJA RELEASE 2.16.0
 
 # Pobieranie
 
-**Najnowsza wersja: 2.16.0**
+**Najnowsza wersja: 2.15.1**
 
 [Zobacz wszystkie wydania](https://gitlab.com/nycko123/Telewizja_Android_Auto/-/releases)
 
 Projekt Android Studio (Kotlin, Jetpack Compose).
-
-## Zmiany w wersji 2.16.0
-
-Poprawka inicjalizacji i obsługi dźwięku:
-
-- Jawnie skonfigurowano atrybuty audio odtwarzacza ExoPlayer (`USAGE_MEDIA`, `AUDIO_CONTENT_TYPE_MOVIE`).
-- Włączono automatyczne żądanie dostępu do toru audio (Audio Focus) przed rozpoczęciem odtwarzania.
 
 ## Zmiany w wersji 2.15.1
 
@@ -87,8 +80,8 @@ KONFIGURACJA ANDROIDA
 - compileSdk = 37
 - minSdk = 26
 - targetSdk = 35
-- versionCode = 45
-- versionName = 2.16.0
+- versionCode = 43
+- versionName = 2.15.1
 - Java sourceCompatibility / targetCompatibility = 17
 - Kotlin JVM target = 17
 

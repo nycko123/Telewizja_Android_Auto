@@ -6,8 +6,6 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import androidx.annotation.OptIn
-import androidx.media3.common.AudioAttributes
-import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
@@ -151,20 +149,10 @@ object TvPlaybackEngine {
     @Synchronized
     fun player(context: Context): ExoPlayer {
         ensureNetworkMonitor(context.applicationContext)
-        return sharedPlayer ?: ExoPlayer.Builder(context.applicationContext)
-            .setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(C.USAGE_MEDIA)
-                    .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
-                    .build(),
-                /* Żądaj dostępu do toru audio przed rozpoczęciem odtwarzania. */
-                true
-            )
-            .build()
-            .also {
-                it.addListener(playerListener)
-                sharedPlayer = it
-            }
+        return sharedPlayer ?: ExoPlayer.Builder(context.applicationContext).build().also {
+            it.addListener(playerListener)
+            sharedPlayer = it
+        }
     }
 
     @Synchronized
